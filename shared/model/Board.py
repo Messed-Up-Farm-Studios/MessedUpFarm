@@ -1,6 +1,7 @@
 from Biome import Biome
 import random as r
 from Direction import Direction
+from copy import deepcopy, copy
 
 # right now:
 # this makes a board, odd width and odd height
@@ -16,7 +17,7 @@ from Direction import Direction
 # call me to explain this better
 
 class Board:
-    def __init__(self, w_range_min, w_range_max, h_range_min, h_range_max):
+    def __init__(self, w_range_min: int, w_range_max: int, h_range_min: int, h_range_max: int):
         biomes = ([Biome.T, Biome.G, Biome.O, Biome.D, Biome.S])
         r.shuffle(biomes)
         biomes.remove(r.choice(biomes))
@@ -117,20 +118,6 @@ class Board:
             py += pychange
 
 
-    def print_board(self):
-        board_str = ''
-        for row in self.array:
-            row_str = ''
-            for item in row:
-                if item != None:
-                    row_str += f'{item.name}'
-                else:
-                    row_str += '-'
-            board_str += row_str
-            board_str += '\n'
-        print(board_str)
-
-
     def in_bounds(self, x, y):
         if 0 <= x <= self.width - 1 and 0 <= y <= self.height - 1:
             return True
@@ -147,8 +134,55 @@ class Board:
         if not self.in_bounds(x, y):
             raise IndexError
         return self.array[y][x]
-        
+
+    @staticmethod
+    def copy(board: "Board"):
+        new_array = deepcopy(board.array)
+        new = Board(10, 10, 10, 10)
+        new.array = new_array
+        new.width = len(new_array[0])
+        new.height = len(new_array)
+        new.biomes = board.biomes[:]
+        new.fountain_point = copy(board.fountain_point)
+
+        return new
+
+    def __eq__(self, other):
+        if not isinstance(other, Board):
+            return False
+        if other.array != self.array:
+            return False
+        if other.fountain_point != self.fountain_point:
+            return False
+        if other.biomes != self.biomes:
+            return False
+        return True
+
+    def __str__(self):
+        board_str = ''
+        for row in self.array:
+            row_str = ''
+            for item in row:
+                if item != None:
+                    if isinstance(item, Biome):
+                        row_str += f'{item.name}'
+                    else:
+                        row_str += f'{item}'
+                else:
+                    row_str += '-'
+            board_str += row_str
+            board_str += '\n'
+        return board_str
+
 
 if __name__ == "__main__":
     buddy_board = Board(9, 21, 9, 21)
-    buddy_board.print_board()
+    print(buddy_board)
+    copy_board = Board.copy(buddy_board)
+    print(copy_board)
+    print(copy_board == buddy_board)
+    directions = [Direction.N, Direction.E, Direction.S, Direction.W]
+    directions.remove(Direction.N)
+    print(directions)
+
+

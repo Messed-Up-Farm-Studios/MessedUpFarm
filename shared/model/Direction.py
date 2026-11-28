@@ -23,6 +23,18 @@ class Direction(Enum):
             ychange = 0
         return xchange, ychange
 
+
+    @staticmethod
+    def get_opposite(dir: "Direction"):
+        if dir == Direction.N:
+            return Direction.S
+        if dir == Direction.S:
+            return Direction.N
+        if dir == Direction.E:
+            return Direction.W
+        if dir == Direction.W:
+            return Direction.E
+
 if __name__ == "__main__":
     d = Direction.N
     if d == Direction.N:
